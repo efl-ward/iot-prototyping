@@ -1,0 +1,66 @@
+// --- Name: Eduard Florence L. Serna
+// --- Version: 1.0
+// --- Creation of code: 12/2/26
+
+
+#include <Servo.h>
+
+Servo entryBarrier;
+Servo exitBarrier;
+
+const int ENTRY_SERVO_PIN = 5;   // IO5 (D1)
+const int EXIT_SERVO_PIN  = 4;   // IO4 (D2)
+const int GREEN_LED_PIN   = 14;  // IO14 (D5) - Active LOW
+const int RED_LED_PIN     = 12;  // IO12 (D6) - Active LOW
+
+const int BARRIER_CLOSED  = 0;
+const int BARRIER_OPEN    = 90;
+
+void setSlotOccupied(bool occupied) {
+  digitalWrite(GREEN_LED_PIN, occupied ? HIGH : LOW);
+  digitalWrite(RED_LED_PIN,   occupied ? LOW  : HIGH);
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(GREEN_LED_PIN, OUTPUT);
+  pinMode(RED_LED_PIN, OUTPUT);
+
+  entryBarrier.attach(ENTRY_SERVO_PIN, 500, 2400);
+  exitBarrier.attach(EXIT_SERVO_PIN, 500, 2400);
+
+  entryBarrier.write(BARRIER_CLOSED);
+  exitBarrier.write(BARRIER_CLOSED);
+
+  // Startup LED check: turns BOTH LEDs ON for 1.5 seconds
+  digitalWrite(GREEN_LED_PIN, LOW);
+  digitalWrite(RED_LED_PIN, LOW);
+  Serial.println("Testing both LEDs ON...");
+  delay(1500);
+
+  // Initial state: Slot FREE (Green LED ON)
+  setSlotOccupied(false);
+  Serial.println("DEPOTS Hardware Ready: Slot FREE (Green)");
+  delay(2000);
+}
+
+void loop() {
+  Serial.println("1. Entry Barrier OPEN");
+  entryBarrier.write(BARRIER_OPEN);
+  delay(2500);
+
+  Serial.println("2. Entry Barrier CLOSED -> Slot OCCUPIED (Red)");
+  entryBarrier.write(BARRIER_CLOSED);
+  setSlotOccupied(true);
+  delay(3500);
+
+  Serial.println("3. Exit Barrier OPEN");
+  exitBarrier.write(BARRIER_OPEN);
+  delay(2500);
+
+  Serial.println("4. Exit Barrier CLOSED -> Slot FREE (Green)");
+  exitBarrier.write(BARRIER_CLOSED);
+  setSlotOccupied(false);
+  delay(3500);
+}
